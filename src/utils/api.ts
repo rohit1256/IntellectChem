@@ -1,0 +1,197 @@
+/**
+ * Api.ts
+ * In this Component All fetch methods like GET,POST,PATCH are defined commonly so we can use ApiUtil class throughout the Project.
+ */
+import Utils from ".";
+import AuthUtil from "./auth";
+import { decrypt, encrypt } from "./crypto";
+import { StoreUtil } from "./store";
+// Base URL for API requests
+const BASEURL = import.meta.env.VITE_PUBLIC_API_BASEURL || "/";
+// Token keys
+const VITE_PUBLIC_ACCESS_TOKEN_KEY =
+  import.meta.env.VITE_PUBLIC_ACCESS_TOKEN_KEY || "";
+const VITE_PUBLIC_REFRESH_TOKEN_KEY =
+  import.meta.env.VITE_PUBLIC_REFRESH_TOKEN_KEY || "";
+if (typeof window !== "undefined") {
+  // Get the site's base URL from the window location
+  const VITE_PUBLIC_SITE_BASEURL = window.location.origin || "/";
+}
+
+// Default headers for API requests
+const DEFAULT_HEADERS: RequestInit = {
+  method: "GET",
+  mode: "cors",
+  cache: "no-cache",
+  credentials: "same-origin",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  redirect: "follow",
+  referrer: "no-referrer",
+};
+// Class definition for ApiUtil
+class ApiUtil {
+  /**
+   * Get an instance of the ApiUtil class
+   */
+  static getClientInstance() {
+    return new ApiUtil();
+  }
+
+  private abortControllers: Array<AbortController> = [];
+
+  /**
+   * Validate the request data
+   */
+  private validateRequest(data: any) {
+    if (data.constructor.name == "FormData") return data;
+    else return encrypt(JSON.stringify(data));
+  }
+
+  /**
+   * Validate the API response
+   */
+  private async validateResponse(response: Response) {
+  const contentType = response.headers.get("content-type");
+  if (contentType?.includes("application/json")) {
+    try {
+      // Read as TEXT (encrypted base64 string)
+      const encryptedStr = await response.text();
+      // Decrypt the ENTIRE response
+      const decryptedStr = decrypt(encryptedStr);
+      // Parse the full decrypted JSON
+      const data = JSON.parse(decryptedStr);
+      
+      // Handle token (now from the full structure)
+      const token = data?.data?.authToken;  // Adjust path if needed (e.g., data.authToken)
+      if (token) AuthUtil.setToken(token);
+      
+      // No need for special data.data decryption—it's all plain now
+      return data;
+    } catch (error) {
+      console.error('Full response decryption/parsing failed:', error);
+      throw new Error('Invalid encrypted response');
+    }
+  } else if (contentType?.includes("application/octet-stream")) {
+    return await response.blob();
+  }
+  // Fallback for non-encrypted/non-JSON
+  return response;
+}
+  /**
+   * Common function for making API requests
+   */
+  private async apiFetch(
+    url: string,
+    requestInit: RequestInit = {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    },
+    requestData: object | undefined = undefined
+  ): Promise<any> {
+    try {
+      if (!url) throw "No url provided";
+      const init = {
+        ...DEFAULT_HEADERS,
+        ...requestInit,
+        ...(requestData ? { body: this.validateRequest(requestData) } : {}),
+      };
+      init.headers = {
+        ...(init.headers ?? {}),
+        ...AuthUtil.getToken(),
+      };
+      const response = await fetch(`${BASEURL}${url}`, init);
+      if (response.status >= 200 && response.status <= 299) {
+        return this.validateResponse(response);
+      } else {
+        if (response.status == 403 || response.status == 401) {
+          StoreUtil.removeCookie(VITE_PUBLIC_ACCESS_TOKEN_KEY);
+          StoreUtil.removeCookie(VITE_PUBLIC_REFRESH_TOKEN_KEY);
+          StoreUtil.removeAllCookies();
+          localStorage.removeItem(VITE_PUBLIC_ACCESS_TOKEN_KEY)
+          localStorage.removeItem(VITE_PUBLIC_REFRESH_TOKEN_KEY)
+          // alert({
+          //   type: 'error',
+          //   title: 'Time out',
+          //   description: 'Session time out , please login again ',
+          // });
+          Utils.sleep(1500);
+
+          // reload to site main page
+          Utils.redirectUrl("/login");
+        }
+        throw new Error(`${response.status} ${response.statusText}`);
+      }
+    } catch (error) {
+      this.errorHandler(error);
+    }
+  }
+  /**
+   * Make a GET request
+   */
+  public get = async (url: string, data = {}, headers = {}): Promise<any> => {
+    return await this.apiFetch(`${url}${Utils.getQueryString(data)}`, {
+      ...(headers ? { headers } : {}),
+      method: "GET",
+    });
+  };
+  /**
+   * Make a POST request
+   */
+  public post = async (url: string, data = {}, headers?: any): Promise<any> => {
+    return await this.apiFetch(
+      url,
+      {
+        ...(headers ? { headers } : {}),
+        method: "POST",
+      },
+      data
+    );
+  };
+  /**
+   * Make a patch request
+   */
+  public async patch(url: string, data = {}, headers?: any): Promise<any> {
+    return await this.apiFetch(
+      // `${url}${Utils.getQueryString(data)}`,
+      `${url}`,
+      {
+        ...(headers ? { headers } : {}),
+        method: "PATCH",
+      },
+      data
+    );
+  }
+  /**
+   * Make a delete request
+   */
+  public async delete(url: string, data = {}, headers?: any): Promise<any> {
+    return await this.apiFetch(
+      `${url}${Utils.getQueryString(data)}`,
+      {
+        ...(headers ? { headers } : {}),
+        method: "DELETE",
+      },
+      data
+    );
+  }
+  // Handle API request errors
+  public errorHandler(error: any) {
+    console.error(error);
+  }
+  // Abort all ongoing API requests
+  public abortAllRequests = () => {
+    for (let controller of this.abortControllers) {
+      controller.abort();
+    }
+    this.abortControllers = [];
+  };
+  // Handler for aborted requests
+  public abortRequestHandler = (abort: any) => {};
+}
+// Singleton instance of ApiUtil
+const apiUtil: ApiUtil = ApiUtil.getClientInstance();
+export { apiUtil as default };
