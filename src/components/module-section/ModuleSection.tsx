@@ -33,9 +33,27 @@ const Card = ({ icon, title, desc }: any) => (
             src={icon}
             alt={title}
             className="h-[52px] mb-5 opacity-90"
+            style={{
+                mixBlendMode: 'normal',
+                objectFit: 'contain',
+                backgroundColor: 'transparent'
+            }}
         />
 
-        <h3 className="font-['Times_New_Roman'] text-[26px] text-[#eef5ef] mb-2">
+        <h3
+            className="
+    font-['Times_New_Roman']
+    text-[26px]
+    mb-2
+    bg-gradient-to-b
+    from-[#f1e6c8]
+    via-[#e2cf9a]
+    to-[#c9a648]
+    bg-clip-text
+    text-transparent
+    tracking-[0.2px]
+  "
+        >
             {title}
         </h3>
 
@@ -53,26 +71,53 @@ const ModuleSection: React.FC = () => {
 
                     {/* Top Label */}
                     <div className="mb-3">
-                        <p className="text-[11px] tracking-[3px] text-[#e6c87a] uppercase mb-2">
+                        <p className="
+  text-[11px]
+  tracking-[3px]
+  uppercase
+  bg-gradient-to-r
+  from-[#d4af37]
+  to-[#f3eedb]
+  bg-clip-text
+  text-transparent
+  opacity-80
+">
                             Premium
                         </p>
-                        <p className="text-[22px] tracking-[1.5px] uppercase text-[#e8f5e9]">
+                        <p className="
+    text-[22px]
+    tracking-[1.5px]
+    uppercase
+    bg-gradient-to-r
+    from-[#e6c87a]
+    via-[#f3eedb]
+    to-[#d4af37]
+    bg-clip-text
+    text-transparent
+    opacity-90
+  ">
                             Modules Section
                         </p>
                     </div>
 
                     {/* Main Heading */}
                     <h2 className="
-            font-['Times_New_Roman']
-            text-[52px]
-            leading-[1.15]
-            text-[#e8f5e9]
-            max-w-[900px]
-            mx-auto
-            mb-20
-            lg:text-[44px]
-            md:text-[36px]
-          ">
+    font-['Times_New_Roman']
+    text-[52px]
+    leading-[1.15]
+    max-w-[900px]
+    mx-auto
+    mb-20
+    bg-gradient-to-b
+    from-[#f3eedb]
+    via-[#e6d6a8]
+    to-[#d4af37]
+    bg-clip-text
+    text-transparent
+    drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]
+    lg:text-[44px]
+    md:text-[36px]
+  ">
                         Intelligence Across the Entire AgroChem & BioPest Value Chain
                     </h2>
 
