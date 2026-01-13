@@ -12,12 +12,12 @@ const Card = ({ icon, title, desc }: any) => (
         className="
       w-[360px] h-[220px]
       rounded-[18px]
-      border border-[#d4af37]/80
+      border-2 border-[#d4af37]/80
       bg-gradient-to-br from-[rgba(25,70,45,0.55)] to-[rgba(10,35,22,0.75)]
       shadow-[inset_0_0_40px_rgba(0,0,0,0.35)]
       flex flex-col items-center justify-center
       text-center
-      px-8
+      px-8 pb-2
     "
         style={{
             backgroundImage: `
@@ -32,7 +32,7 @@ const Card = ({ icon, title, desc }: any) => (
         <img
             src={icon}
             alt={title}
-            className="h-[52px] mb-5 opacity-90"
+            className="h-[90px] mb-0 opacity-90"
             style={{
                 mixBlendMode: 'normal',
                 objectFit: 'contain',
@@ -43,8 +43,8 @@ const Card = ({ icon, title, desc }: any) => (
         <h3
             className="
     font-['Times_New_Roman']
-    text-[26px]
-    mb-2
+    text-[36px]
+    mb-0
     bg-gradient-to-b
     from-[#f1e6c8]
     via-[#e2cf9a]
