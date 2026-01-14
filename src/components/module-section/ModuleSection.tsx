@@ -10,14 +10,15 @@ import complianceIcon from '../../assets/images/modules/compliance.png';
 const Card = ({ icon, title, desc }: any) => (
     <div
         className="
-      w-[360px] h-[220px]
+      w-full max-w-[360px] h-auto min-h-[180px]
+      sm:w-[360px] sm:h-[220px]
       rounded-[18px]
       border-2 border-[#d4af37]/80
       bg-gradient-to-br from-[rgba(25,70,45,0.55)] to-[rgba(10,35,22,0.75)]
       shadow-[inset_0_0_40px_rgba(0,0,0,0.35)]
       flex flex-col items-center justify-center
       text-center
-      px-8 pb-2
+      px-4 py-4 sm:px-8 sm:pb-2
     "
         style={{
             backgroundImage: `
@@ -32,7 +33,7 @@ const Card = ({ icon, title, desc }: any) => (
         <img
             src={icon}
             alt={title}
-            className="h-[90px] mb-0 opacity-90"
+            className="h-[50px] sm:h-[70px] md:h-[90px] mb-2 sm:mb-0 opacity-90"
             style={{
                 mixBlendMode: 'normal',
                 objectFit: 'contain',
@@ -43,7 +44,7 @@ const Card = ({ icon, title, desc }: any) => (
         <h3
             className="
     font-['Times_New_Roman']
-    text-[36px]
+    text-[24px] sm:text-[32px] md:text-[36px]
     mb-0
     bg-gradient-to-b
     from-[#f1e6c8]
@@ -57,7 +58,7 @@ const Card = ({ icon, title, desc }: any) => (
             {title}
         </h3>
 
-        <p className="text-[14px] text-[#a9c3b0] leading-relaxed">
+        <p className="text-[12px] sm:text-[13px] md:text-[14px] text-[#a9c3b0] leading-relaxed">
             {desc}
         </p>
     </div>
@@ -103,11 +104,11 @@ const ModuleSection: React.FC = () => {
                     {/* Main Heading */}
                     <h2 className="
     font-['Times_New_Roman']
-    text-[52px]
+    text-[28px] sm:text-[36px] md:text-[44px] lg:text-[52px]
     leading-[1.15]
     max-w-[900px]
     mx-auto
-    mb-20
+    mb-12 sm:mb-16 md:mb-20
     bg-gradient-to-b
     from-[#f3eedb]
     via-[#e6d6a8]
@@ -115,8 +116,7 @@ const ModuleSection: React.FC = () => {
     bg-clip-text
     text-transparent
     drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]
-    lg:text-[44px]
-    md:text-[36px]
+    px-4
   ">
                         Intelligence Across the Entire AgroChem & BioPest Value Chain
                     </h2>
